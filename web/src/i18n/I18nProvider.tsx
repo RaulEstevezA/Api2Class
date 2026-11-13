@@ -8,6 +8,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     detectLanguage(() => localStorage.getItem(SITE_LANGUAGE_KEY), navigator.language),
   )
 
+  function switchLanguage(nextLanguage: Language) {
+    if (nextLanguage === language) return
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!document.startViewTransition || reduceMotion) {
+      setLanguage(nextLanguage)
+      return
+    }
+
+    document.startViewTransition(() => setLanguage(nextLanguage))
+  }
+
   useEffect(() => {
     document.documentElement.lang = language
     try {
@@ -18,7 +30,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [language])
 
   return (
-    <I18nContext.Provider value={{ language, setLanguage, t: messages[language] }}>
+    <I18nContext.Provider value={{ language, setLanguage: switchLanguage, t: messages[language] }}>
       {children}
     </I18nContext.Provider>
   )
