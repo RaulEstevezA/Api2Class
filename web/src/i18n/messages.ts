@@ -123,6 +123,11 @@ const en = {
   openInMapper: 'Open in Mapper',
   openInMapperTitle: 'Relate these classes to another model and generate the mapping code',
   openInMapperError: 'The browser could not pass the classes to Mapper. Copy or download them and open them there.',
+  leaveTitle: 'Leave Api2Class?',
+  leaveText: 'You are about to leave this page. If you have not downloaded the code, it will be lost.',
+  leaveStay: 'Wait',
+  leaveGo: 'Continue',
+  leaveClose: 'Close',
   errorPosition: (line: number, column: number) => `Line ${line}, column ${column}`,
   jsonEmpty: 'Paste a JSON response to start.',
   jsonError: (error: JsonErrorInfo) => {
@@ -251,6 +256,11 @@ const es: Messages = {
   openInMapper: 'Abrir en Mapper',
   openInMapperTitle: 'Relaciona estas clases con otro modelo y genera el código de mapping',
   openInMapperError: 'El navegador no ha podido pasar las clases a Mapper. Cópialas o descárgalas y ábrelas allí.',
+  leaveTitle: '¿Salir de Api2Class?',
+  leaveText: 'Vas a salir de esta página. Si no has descargado el código, se perderá.',
+  leaveStay: 'Esperar',
+  leaveGo: 'Continuar',
+  leaveClose: 'Cerrar',
   errorPosition: (line: number, column: number) => `Línea ${line}, columna ${column}`,
   jsonEmpty: 'Pega una respuesta JSON para empezar.',
   jsonError: (error: JsonErrorInfo) => {

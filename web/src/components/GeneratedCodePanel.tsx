@@ -9,6 +9,7 @@ import { editorLanguage } from '../utils/editorLanguages.ts'
 import { downloadBlob } from '../utils/download.ts'
 import { createZip } from '../utils/zip.ts'
 import { CodeEditor } from './CodeEditor.tsx'
+import { LeaveDialog } from './LeaveDialog.tsx'
 import { Pane } from './Pane.tsx'
 import './GeneratedCodePanel.css'
 
@@ -30,6 +31,9 @@ export function GeneratedCodePanel({ generator, settings, onGeneratorChange, onS
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const [mapperError, setMapperError] = useState(false)
+  // The code downloaded last, and whether the page is asking before it goes to Mapper
+  const [downloaded, setDownloaded] = useState<GeneratedCode | null>(null)
+  const [asking, setAsking] = useState(false)
   const [selectedFile, setSelectedFile] = useState(0)
   const [language, setLanguage] = useState<LanguageSupport | null>(null)
   const style = optionValue(generator, settings, 'style')
@@ -70,6 +74,18 @@ export function GeneratedCodePanel({ generator, settings, onGeneratorChange, onS
       const zip = createZip(files.map((item) => ({ name: `models/${item.name}`, content: item.code })))
       downloadBlob(new Blob([zip], { type: 'application/zip' }), `${rootName || 'models'}-${generator.id}.zip`)
     }
+    setDownloaded(output)
+  }
+
+  /** Leaving the page loses the code: it asks first, unless this code was downloaded. */
+  function continueInMapper() {
+    if (output !== downloaded) setAsking(true)
+    else sendToMapper()
+  }
+
+  function sendToMapper() {
+    setAsking(false)
+    if (schema && output) setMapperError(!openInMapper(createMapperHandoff(schema, output, generator.id)))
   }
 
   function setOption(id: string, value: string) {
@@ -104,9 +120,7 @@ export function GeneratedCodePanel({ generator, settings, onGeneratorChange, onS
               className="button"
               title={t.openInMapperTitle}
               disabled={!schema || !output || files.length === 0}
-              onClick={() => {
-                if (schema && output) setMapperError(!openInMapper(createMapperHandoff(schema, output, generator.id)))
-              }}
+              onClick={continueInMapper}
             >
               {t.openInMapper}
             </button>
@@ -192,6 +206,7 @@ export function GeneratedCodePanel({ generator, settings, onGeneratorChange, onS
           </details>
         )}
       </div>
+      <LeaveDialog open={asking} onStay={() => setAsking(false)} onLeave={sendToMapper} />
     </Pane>
   )
 }
